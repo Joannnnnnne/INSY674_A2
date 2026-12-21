@@ -1,0 +1,31 @@
+# Python and Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environments and secrets
+.venv/
+.venv-old/
+venv/
+env/
+.env
+.env.*
+!.env.example
+.flaskenv
+instance/
+*.log
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep model.joblib and insurance.csv for deployment and testing.
+candidate.joblib
+*.zip
+

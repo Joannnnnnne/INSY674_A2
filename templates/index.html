@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical charge estimator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f2;color:#163943;font:16px/1.55 system-ui}
+main{max-width:720px;margin:6vh auto;padding:clamp(22px,5vw,48px);background:white;border-top:6px solid #08776c}
+h1{font:normal clamp(30px,5vw,42px) Georgia;margin:12px 0}
+small{color:#08665f;font-weight:bold;letter-spacing:.1em}
+p,footer{color:#52676c}
+form{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px;margin:28px 0}
+label{font-weight:600}
+input,select,button{display:block;width:100%;font:inherit;padding:10px;border:1px solid #97adaa;border-radius:6px;background:white;color:inherit;margin-top:5px}
+button,output{grid-column:1/-1}
+button{background:#07675f;color:white;cursor:pointer;font-weight:600}
+button:hover{background:#104f4c}
+output{background:#e9f6f1;padding:16px;font-size:18px}
+output:empty{display:none}
+footer{font-size:14px}
+@media(max-width:560px){form{grid-template-columns:1fr 1fr}main{margin:0}}
+</style>
+<main>
+<small>INSY 674 &nbsp; / &nbsp; ASSIGNMENT 2</small>
+<h1>Medical charge estimator</h1>
+<p>Enter a sample profile to estimate individual medical charges. Change one field at a time to compare predictions.</p>
+<form>
+{% for key, limits in bounds.items() %}
+<label>{{ 'BMI' if key == 'bmi' else key|capitalize }}
+<input name="{{ key }}" type="number" required min="{{ limits[0] }}" max="{{ limits[1] }}"
+ step="{{ 'any' if key == 'bmi' else '1' }}" value="{{ [35,26.5,2][loop.index0] }}">
+</label>
+{% endfor %}
+{% for key, choices in options.items() %}
+<label>{{ key|capitalize }}
+<select name="{{ key }}">{% for item in choices %}<option value="{{ item }}">{{ item|capitalize }}</option>{% endfor %}</select>
+</label>
+{% endfor %}
+<button>Estimate charges</button>
+<output aria-live="polite"></output>
+</form>
+<footer>Use fictional profiles only. The model learned from historical US data. Individual charges can vary widely. This classroom estimate is unsuitable for insurance pricing.</footer>
+</main>
+<script>
+const form = document.querySelector("form");
+const result = document.querySelector("output");
+const button = document.querySelector("button");
+let revision = 0;
+form.oninput = () => { revision++; result.textContent = ""; };
+form.onsubmit = async event => {
+  event.preventDefault();
+  const current = revision;
+  const data = Object.fromEntries(new FormData(form));
+  for (const field of form.querySelectorAll("input")) data[field.name] = field.valueAsNumber;
+  button.disabled = true;
+  result.textContent = "Estimating…";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch("/predict", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data), signal: controller.signal
+    });
+    const body = await response.json();
+    if (current === revision) result.textContent = response.ok
+      ? "Estimated charges: " + body.predicted_charges.toLocaleString("en-US", {style:"currency",currency:"USD"})
+      : body.error;
+  } catch {
+    if (current === revision) result.textContent = "No response. Check the local server and try again.";
+  } finally {
+    clearTimeout(timer);
+    button.disabled = false;
+  }
+};
+</script>
+</html>
