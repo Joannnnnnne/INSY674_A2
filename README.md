@@ -4,6 +4,9 @@
 
 This Flask application estimates medical charges in US dollars for one sample profile. You can use the browser form or send JSON to the REST API. Both use the tuned random forest from Assignment 1. The saved pipeline includes the fitted encoder, so you can run the app without retraining.
 
+https://dongxuan-liu.com/insy674/a2
+
+
 ## Run locally
 
 Use Python 3.13. The project was tested with Python 3.13.9 and scikit-learn 1.7.2.
